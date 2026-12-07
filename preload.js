@@ -1,0 +1,27 @@
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  openMedia: () => ipcRenderer.invoke('open-media'),
+  probe: (file) => ipcRenderer.invoke('probe', file),
+  transcribe: (opts) => ipcRenderer.invoke('transcribe', opts),
+  onCaptionProgress: (cb) => ipcRenderer.on('caption-progress', (e, m) => cb(m)),
+  saveDialog: (opts) => ipcRenderer.invoke('save-dialog', opts),
+  openProjectDialog: () => ipcRenderer.invoke('open-project-dialog'),
+  writeFile: (file, data) => ipcRenderer.invoke('write-file', { file, data }),
+  extractFrames: (opts) => ipcRenderer.invoke('extract-frames', opts),
+  removeDir: (dir) => ipcRenderer.invoke('remove-dir', dir),
+  writeBinary: (file, data) => ipcRenderer.invoke('write-binary', { file, data }),
+  saveCachePng: (data) => ipcRenderer.invoke('save-cache-png', data),
+  autosaveWrite: (data) => ipcRenderer.invoke('autosave-write', data),
+  autosaveRead: () => ipcRenderer.invoke('autosave-read'),
+  autosaveClear: () => ipcRenderer.invoke('autosave-clear'),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  exportStart: (opts) => ipcRenderer.invoke('export-start', opts),
+  exportFrame: (buf) => ipcRenderer.invoke('export-frame', buf),
+  exportFinish: (cancel) => ipcRenderer.invoke('export-finish', cancel),
+  showInFolder: (file) => ipcRenderer.invoke('show-in-folder', file),
+  fileExists: (file) => ipcRenderer.invoke('file-exists', file),
+  pathForFile: (file) => webUtils.getPathForFile(file),
+  onRequestClose: (cb) => ipcRenderer.on('request-close', cb),
+  confirmClose: () => ipcRenderer.invoke('confirm-close'),
+});
