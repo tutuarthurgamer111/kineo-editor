@@ -1,8 +1,8 @@
-# ✂ Corta Fácil
+# Kineo
 
 **Editor de vídeo livre, gratuito e de código aberto para Windows.** Corte, acelere, anime, coloque músicas, figurinhas, transições, filtros e **legendas automáticas com IA** — tudo rodando no seu computador, sem conta, sem marca d'água e sem enviar seus vídeos para lugar nenhum.
 
-![Corta Fácil](docs/screenshot.png)
+![Kineo](docs/screenshot.png)
 
 ## Funções
 
@@ -39,11 +39,11 @@
 
 **Projeto**
 - Formato e resolução do projeto livres (com ajuste automático de textos e posições)
-- Salvar/abrir projetos (`.cfproj`) e salvamento automático com recuperação
+- Salvar/abrir projetos (`.kineo`) e salvamento automático com recuperação
 
 ## Instalar
 
-Baixe o instalador na página de [Releases](../../releases) e execute `Corta Fácil Setup.exe`.
+Baixe o instalador na página de [Releases](../../releases) e execute `Kineo-Setup.exe`.
 
 > Na primeira vez que gerar legendas, o app baixa o modelo de IA (75 a 350 MB, conforme a precisão escolhida). Depois funciona offline.
 
@@ -52,8 +52,8 @@ Baixe o instalador na página de [Releases](../../releases) e execute `Corta Fá
 Requisitos: [Node.js](https://nodejs.org) 20 ou mais recente.
 
 ```bash
-git clone https://github.com/SEU-USUARIO/corta-facil.git
-cd corta-facil
+git clone https://github.com/tutuarthurgamer111/kineo-editor.git
+cd kineo-editor
 npm install
 npm start
 ```

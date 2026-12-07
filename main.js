@@ -248,7 +248,7 @@ function finishExport(cancel) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1500, height: 920, minWidth: 1100, minHeight: 700,
-    backgroundColor: '#0d0e10', title: 'Corta Fácil',
+    backgroundColor: '#0d0e10', title: 'Kineo',
     icon: path.join(APP_DIR, 'build', 'icon.png'),
     webPreferences: { preload: path.join(APP_DIR, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
   });
@@ -296,7 +296,7 @@ app.whenReady().then(() => {
   });
   // Decodifica o trecho usado de um clipe de vídeo em JPEGs, já no fps/velocidade da exportação.
   ipcMain.handle('extract-frames', async (e, { file, start, len, speed, fps, maxW, maxH }) => {
-    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'cortafacil-'));
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'kineo-'));
     const vf = `setpts=(PTS-STARTPTS)/${speed.toFixed(6)},fps=${fps},` +
       `scale=w=${maxW}:h=${maxH}:force_original_aspect_ratio=decrease:flags=bicubic`;
     const { code, stderr } = await runFFmpeg(['-hide_banner', '-ss', start.toFixed(4), '-t', (len * speed + 0.5).toFixed(4),
@@ -306,7 +306,7 @@ app.whenReady().then(() => {
     return { dir, count };
   });
   ipcMain.handle('remove-dir', (e, dir) => {
-    if (dir && path.basename(dir).startsWith('cortafacil-')) fs.rmSync(dir, { recursive: true, force: true });
+    if (dir && path.basename(dir).startsWith('kineo-')) fs.rmSync(dir, { recursive: true, force: true });
   });
   ipcMain.handle('transcribe', (e, { file, start, end, model, language }) => {
     progressTarget = e.sender;
@@ -331,7 +331,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('open-project-dialog', async (e) => {
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
-      title: 'Abrir projeto', properties: ['openFile'], filters: [{ name: 'Projeto Corta Fácil', extensions: ['cfproj'] }],
+      title: 'Abrir projeto', properties: ['openFile'], filters: [{ name: 'Projeto Kineo', extensions: ['kineo', 'cfproj'] }],
     });
     if (r.canceled) return null;
     return { path: r.filePaths[0], data: fs.readFileSync(r.filePaths[0], 'utf8') };
@@ -346,7 +346,7 @@ app.whenReady().then(() => {
     return file;
   });
   // Salvamento automático para recuperar o projeto se o app fechar de repente
-  const AUTOSAVE = path.join(app.getPath('userData'), 'autosave.cfproj');
+  const AUTOSAVE = path.join(app.getPath('userData'), 'autosave.kineo');
   ipcMain.handle('autosave-write', (e, data) => { fs.writeFileSync(AUTOSAVE, data, 'utf8'); return true; });
   ipcMain.handle('autosave-read', () => {
     try { return { data: fs.readFileSync(AUTOSAVE, 'utf8'), time: fs.statSync(AUTOSAVE).mtimeMs }; } catch { return null; }

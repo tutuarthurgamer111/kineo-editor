@@ -1,13 +1,13 @@
 {
-  "name": "corta-facil",
-  "productName": "Corta Fácil",
+  "name": "kineo",
+  "productName": "Kineo",
   "version": "1.1.0",
   "description": "Editor de vídeo livre e gratuito: cortes, velocidade, keyframes, transições, filtros, figurinhas e legendas automáticas com IA",
   "main": "main.js",
-  "author": "Contribuidores do Corta Fácil",
+  "author": "Contribuidores do Kineo",
   "license": "MIT",
-  "homepage": "https://github.com/SEU-USUARIO/corta-facil",
-  "repository": { "type": "git", "url": "https://github.com/SEU-USUARIO/corta-facil.git" },
+  "homepage": "https://github.com/tutuarthurgamer111/kineo-editor",
+  "repository": { "type": "git", "url": "https://github.com/tutuarthurgamer111/kineo-editor.git" },
   "keywords": ["editor de vídeo", "video editor", "electron", "ffmpeg", "whisper", "legendas"],
   "type": "commonjs",
   "scripts": {
@@ -30,8 +30,8 @@
     "electron-winstaller@5.4.0": true
   },
   "build": {
-    "appId": "com.cortafacil.editor",
-    "productName": "Corta Fácil",
+    "appId": "com.kineo.editor",
+    "productName": "Kineo",
     "directories": { "output": "dist", "buildResources": "build" },
     "files": [
       "main.js", "preload.js", "transcriber.js", "src/**/*", "build/icon.png", "LICENSE",
@@ -40,14 +40,14 @@
       "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**/*"
     ],
     "asarUnpack": ["node_modules/ffmpeg-static/**/*", "node_modules/onnxruntime-node/**/*", "node_modules/sharp/**/*", "node_modules/@img/**/*"],
-    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "Kineo-Setup-${version}.${ext}" },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Corta Fácil",
+      "shortcutName": "Kineo",
       "runAfterFinish": true
     }
   }

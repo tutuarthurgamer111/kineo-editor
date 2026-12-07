@@ -1,5 +1,5 @@
 'use strict';
-/* Corta Fácil — editor de vídeo */
+/* Kineo — editor de vídeo */
 /* global api: exposto pelo preload.js */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -46,6 +46,7 @@ function h(tag, attrs, ...kids) {
 
 // ---------- Ícones (SVG em traço, estilo minimalista) ----------
 const ICONS = {
+  logo: 'M7 4v16 M18 4l-7.5 8L18 20',
   filePlus: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M12 18v-6 M9 15h6',
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   save: 'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z M17 21v-8H7v8 M7 3v5h8',
@@ -125,7 +126,7 @@ const requestDraw = () => { needsDraw = true; };
 
 function markDirty() { dirty = true; updateTitle(); }
 function updateTitle() {
-  const name = projectPath ? projectPath.split(/[\\/]/).pop().replace(/\.cfproj$/, '') : 'Projeto sem título';
+  const name = projectPath ? projectPath.split(/[\\/]/).pop().replace(/\.(kineo|cfproj)$/, '') : 'Projeto sem título';
   $('#project-name').textContent = name + (dirty ? ' •' : '');
 }
 function checkpoint() {
@@ -1459,7 +1460,7 @@ function changeSpeed(c, s) {
 // ======================================================================
 let inspectorProps = [];
 let editing = false;
-const collapsed = new Set(JSON.parse(localStorage.getItem('cf-collapsed') || '["Atalhos"]'));
+const collapsed = new Set(JSON.parse(localStorage.getItem('kineo-collapsed') || '["Atalhos"]'));
 function beginEdit() { if (!editing) { checkpoint(); editing = true; } }
 function endEdit(rerender) { editing = false; renderTimeline(); if (rerender) renderInspector(); requestDraw(); }
 
@@ -1494,7 +1495,7 @@ function section(title, ...kids) {
   const d = h('details', { class: 'sec', open: !collapsed.has(title) }, h('summary', {}, title), h('div', { class: 'sec-body' }, ...kids));
   d.addEventListener('toggle', () => {
     if (d.open) collapsed.delete(title); else collapsed.add(title);
-    localStorage.setItem('cf-collapsed', JSON.stringify([...collapsed]));
+    localStorage.setItem('kineo-collapsed', JSON.stringify([...collapsed]));
   });
   return d;
 }
@@ -1924,7 +1925,7 @@ async function exportSRT() {
   if (!caps.length) return toast('Gere as legendas automáticas primeiro');
   const ts = (t) => fmt(t, 3).replace('.', ',');
   const srt = caps.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.start + c.len)}\n${c.text.content}\n`).join('\n');
-  const base = projectPath ? projectPath.split(/[\\/]/).pop().replace(/\.cfproj$/, '') : 'legendas';
+  const base = projectPath ? projectPath.split(/[\\/]/).pop().replace(/\.(kineo|cfproj)$/, '') : 'legendas';
   const p = await api.saveDialog({ title: 'Salvar legendas', defaultName: base + '.srt', filters: [{ name: 'Legendas SRT', extensions: ['srt'] }] });
   if (!p) return;
   await api.writeFile(p, srt);
@@ -2086,7 +2087,7 @@ async function exportVideo() {
   });
   if (!choice) return;
   const F = EXPORT_FORMATS.find((f) => f[0] === choice.format);
-  const base = projectPath ? projectPath.split(/[\/]/).pop().replace(/\.cfproj$/, '') : 'meu-video';
+  const base = projectPath ? projectPath.split(/[\\/]/).pop().replace(/\.(kineo|cfproj)$/, '') : 'meu-video';
   const outPath = await api.saveDialog({ title: 'Salvar como', defaultName: `${base}.${F[2]}`, filters: [{ name: F[3], extensions: [F[2]] }] });
   if (!outPath) return;
   await runExport({ ...choice, outPath });
@@ -2228,7 +2229,7 @@ async function runExport({ k, fps, quality, outPath, format = 'mp4', outW, outH 
 async function saveProject(saveAs) {
   let p = projectPath;
   if (!p || saveAs) {
-    p = await api.saveDialog({ title: 'Salvar projeto', defaultName: 'meu-projeto.cfproj', filters: [{ name: 'Projeto Corta Fácil', extensions: ['cfproj'] }] });
+    p = await api.saveDialog({ title: 'Salvar projeto', defaultName: 'meu-projeto.kineo', filters: [{ name: 'Projeto Kineo', extensions: ['kineo'] }] });
     if (!p) return false;
   }
   const data = deep(project);
@@ -2370,7 +2371,7 @@ document.addEventListener('keydown', (e) => {
 // Funções extras: congelar quadro, salvar quadro, filtros, sobre, salvamento automático
 // ======================================================================
 const APP_VERSION = '1.1.0';
-const REPO_URL = 'https://github.com/SEU-USUARIO/corta-facil';
+const REPO_URL = 'https://github.com/tutuarthurgamer111/kineo-editor';
 
 // Congela o quadro atual do vídeo selecionado por 2 s (empurra o resto da faixa para a frente)
 async function freezeFrame() {
@@ -2435,7 +2436,7 @@ function buildFilterPanel() {
 
 function showAbout() {
   showModal((box) => box.append(
-    h('div', { class: 'about-head' }, h('span', { class: 'logo big' }, icon('scissors', 22)), h('div', {}, h('h2', {}, 'Corta Fácil'), h('div', { class: 'muted' }, 'Versão ' + APP_VERSION))),
+    h('div', { class: 'about-head' }, h('span', { class: 'logo big' }, icon('logo', 24)), h('div', {}, h('h2', {}, 'Kineo'), h('div', { class: 'muted' }, 'Versão ' + APP_VERSION))),
     h('p', {}, 'Editor de vídeo livre, gratuito e de código aberto. Tudo roda no seu computador — inclusive as legendas automáticas.'),
     h('p', { class: 'muted small' }, 'Licença MIT. Feito com Electron, FFmpeg e Whisper (via transformers.js). O FFmpeg incluído é distribuído sob a licença GPL.'),
     h('div', { class: 'actions' },

@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado por querer ajudar o Corta Fácil!
+Obrigado por querer ajudar o Kineo!
 
 ## Reportar problemas
 
