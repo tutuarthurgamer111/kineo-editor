@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   openMedia: () => ipcRenderer.invoke('open-media'),
@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('api', {
   removeDir: (dir) => ipcRenderer.invoke('remove-dir', dir),
   writeBinary: (file, data) => ipcRenderer.invoke('write-binary', { file, data }),
   saveCachePng: (data) => ipcRenderer.invoke('save-cache-png', data),
+  setZoom: (f) => webFrame.setZoomFactor(f),
+  saveCacheFile: (name, data) => ipcRenderer.invoke('save-cache-file', { name, data }),
   autosaveWrite: (data) => ipcRenderer.invoke('autosave-write', data),
   autosaveRead: () => ipcRenderer.invoke('autosave-read'),
   autosaveClear: () => ipcRenderer.invoke('autosave-clear'),

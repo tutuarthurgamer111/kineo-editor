@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kineo — editor de vídeo livre e gratuito</title>
+<meta name="description" content="Kineo é um editor de vídeo gratuito e de código aberto para Windows: cortes, keyframes, transições, efeitos como explosão e glitch, filtros e legendas automáticas com IA rodando no seu PC.">
+<meta property="og:title" content="Kineo — editor de vídeo livre e gratuito">
+<meta property="og:description" content="Cortes, efeitos, transições, filtros e legendas automáticas com IA. Sem marca d'água, sem conta, de graça para sempre.">
+<meta property="og:image" content="https://tutuarthurgamer111.github.io/kineo-editor/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0b0c0e; --bg2: #111215; --card: #15171b; --line: #23262c; --text: #eceef1; --muted: #9298a3; --faint: #646a75;
+    --accent: #ff6a3d; --accent2: #ffb23d; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1160px, 100% - 40px); margin: 0 auto; }
+  svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* barra do topo */
+  header.nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(11,12,14,.72); border-bottom: 1px solid rgba(255,255,255,.05); }
+  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.2px; }
+  .logo img { width: 30px; height: 30px; border-radius: 8px; }
+  .nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 14.5px; color: var(--muted); }
+  .nav nav a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 12px; padding: 12px 20px; font-weight: 600; font-size: 15px; transition: transform .15s, background .15s, box-shadow .15s, border-color .15s; border: 1px solid transparent; cursor: pointer; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); color: #1a0b05; box-shadow: 0 10px 30px -10px rgba(255,106,61,.7); }
+  .btn.primary:hover { background: #ff7d55; box-shadow: 0 14px 34px -10px rgba(255,106,61,.85); }
+  .btn.ghost { border-color: var(--line); color: var(--text); background: rgba(255,255,255,.02); }
+  .btn.ghost:hover { border-color: #3a3f48; background: rgba(255,255,255,.05); }
+  .btn.small { padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+
+  /* hero */
+  .hero { position: relative; padding: 90px 0 40px; text-align: center; }
+  .hero::before { content: ""; position: absolute; inset: -200px 0 auto; height: 760px; background:
+      radial-gradient(600px 300px at 50% 30%, rgba(255,106,61,.28), transparent 70%),
+      radial-gradient(500px 260px at 20% 10%, rgba(139,92,246,.18), transparent 70%),
+      radial-gradient(500px 260px at 85% 20%, rgba(61,139,255,.16), transparent 70%); pointer-events: none; z-index: -1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); font-size: 13.5px; margin-bottom: 26px; }
+  .pill b { color: var(--accent); font-weight: 600; }
+  h1 { font-size: clamp(40px, 6.4vw, 76px); line-height: 1.04; letter-spacing: -2.2px; margin: 0 auto 22px; max-width: 900px; font-weight: 800; }
+  h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2) 55%, #ff7ac6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 680px; margin: 0 auto 34px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .cta-note { margin-top: 14px; font-size: 13.5px; color: var(--faint); }
+  .badges { display: flex; gap: 10px 24px; justify-content: center; flex-wrap: wrap; margin-top: 30px; color: var(--muted); font-size: 14.5px; }
+  .badges span { display: inline-flex; align-items: center; gap: 7px; }
+  .badges svg.ic { width: 17px; height: 17px; color: #3ddc97; }
+
+  /* janela com captura */
+  .shot { margin: 56px auto 0; max-width: 1100px; border-radius: 18px; padding: 10px; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); box-shadow: 0 50px 120px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); }
+  .shot .bar { display: flex; gap: 7px; padding: 4px 8px 10px; }
+  .shot .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3d44; }
+  .shot img { display: block; width: 100%; border-radius: 10px; }
+
+  /* seções */
+  section { padding: 96px 0; }
+  .kicker { color: var(--accent); font-weight: 600; font-size: 13.5px; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 12px; }
+  h2 { font-size: clamp(30px, 4vw, 46px); letter-spacing: -1.2px; line-height: 1.1; margin: 0 0 16px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 620px; margin: 0 0 48px; }
+  .center { text-align: center; }
+  .center .sub { margin-left: auto; margin-right: auto; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: #353943; transform: translateY(-2px); }
+  .card .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; background: rgba(255,106,61,.12); color: var(--accent); }
+  .card h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.2px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: center; }
+  .split.rev { grid-template-columns: 1.25fr 1fr; }
+  .split.rev .text { order: 2; }
+  .split img { width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); }
+  ul.checks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+  ul.checks li { display: flex; gap: 12px; color: #c9cdd4; }
+  ul.checks svg.ic { color: var(--accent); margin-top: 3px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .chips span { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 13.5px; color: #c9cdd4; }
+
+  .band { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .formats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 10px; }
+  .fmt { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--card); }
+  .fmt b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .fmt span { color: var(--muted); font-size: 14px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+  .step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px 26px; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -16px; left: 24px; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #1a0b05; font-weight: 800; display: grid; place-items: center; }
+  .step h3 { margin: 6px 0 8px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  .note { margin-top: 22px; display: flex; gap: 14px; align-items: flex-start; border: 1px solid rgba(255,178,61,.3); background: rgba(255,178,61,.06); border-radius: 14px; padding: 16px 18px; color: #e8d3ad; font-size: 15px; }
+  .note svg.ic { color: var(--accent2); margin-top: 2px; }
+
+  .faq { max-width: 820px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--line); padding: 20px 4px; }
+  summary { cursor: pointer; list-style: none; font-weight: 600; font-size: 17px; display: flex; justify-content: space-between; gap: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--faint); font-size: 22px; line-height: 1; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin: 12px 0 0; }
+
+  .final { text-align: center; padding: 110px 0; position: relative; }
+  .final::before { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 220px at 50% 60%, rgba(255,106,61,.2), transparent 70%); z-index: -1; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 40px; color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; }
+  footer a:hover { color: var(--text); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .grid, .steps { grid-template-columns: 1fr 1fr; }
+    .formats { grid-template-columns: 1fr 1fr; }
+    .split, .split.rev { grid-template-columns: 1fr; gap: 30px; }
+    .split.rev .text { order: 0; }
+    .nav nav { display: none; }
+  }
+  @media (max-width: 600px) {
+    .grid, .steps { grid-template-columns: 1fr; }
+    section { padding: 70px 0; }
+    .hero { padding-top: 60px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-cut" viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-cc" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 15h4M13 15h4M7 11h3M12 11h5"/></symbol>
+    <symbol id="i-dia" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></symbol>
+    <symbol id="i-trans" viewBox="0 0 24 24"><path d="M3 4h10v10H3zM11 10h10v10H11z"/></symbol>
+    <symbol id="i-pal" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9c0 2.5-2 3-3.5 3H15a2 2 0 0 0-1.5 3.3c.4.5.5 1 .5 1.2 0 .8-.9 1.5-2 1.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4M3.3 17a9 9 0 1 1 17.4 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="icon.png" alt="">Kineo</a>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#efeitos">Efeitos</a>
+      <a href="#legendas">Legendas com IA</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#faq">Dúvidas</a>
+    </nav>
+    <a class="btn ghost small" href="https://github.com/tutuarthurgamer111/kineo-editor" target="_blank" rel="noopener"><svg class="ic"><use href="#i-gh"/></svg>GitHub</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div class="pill"><b>Novo</b> Efeitos como explosão e glitch, temas e tutorial</div>
+      <h1>Edite vídeos como um profissional. <span class="grad">De graça, para sempre.</span></h1>
+      <p class="lead">O Kineo é um editor de vídeo livre e de código aberto para Windows. Tem cortes, keyframes, transições, efeitos, filtros e legendas automáticas com IA, sem marca d'água, sem conta e sem mandar seus vídeos para lugar nenhum.</p>
+      <div class="cta">
+        <a class="btn primary dl" href="https://github.com/tutuarthurgamer111/kineo-editor/releases/latest"><svg class="ic"><use href="#i-down"/></svg><span class="dl-label">Baixar para Windows</span></a>
+        <a class="btn ghost" href="https://github.com/tutuarthurgamer111/kineo-editor" target="_blank" rel="noopener"><svg class="ic"><use href="#i-gh"/></svg>Ver o código</a>
+      </div>
+      <div class="cta-note"><span class="dl-meta">Windows 10 e 11 · 64 bits</span></div>
+      <div class="badges">
+        <span><svg class="ic"><use href="#i-check"/></svg>100% gratuito</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Sem marca d'água</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Funciona offline</span>
+        <span><svg class="ic"><use href="#i-check"/></svg>Código aberto (MIT)</span>
+      </div>
+      <div class="shot reveal"><div class="bar"><i></i><i></i><i></i></div><img src="screenshot.png" alt="Kineo editando um vídeo com efeito de explosão"></div>
+    </div>
+  </div>
+
+  <section id="recursos">
+    <div class="wrap">
+      <div class="center">
+        <div class="kicker">Recursos</div>
+        <h2>Tudo o que você precisa para editar</h2>
+        <p class="sub">Do corte simples ao vídeo cheio de efeitos, sem precisar de um computador potente nem de assinatura.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><div class="ico"><svg class="ic"><use href="#i-cut"/></svg></div><h3>Cortes rápidos</h3><p>Divida com a tecla S, apare puxando as bordas, mova entre faixas com ímã e congele quadros.</p></div>
+        <div class="card reveal"><div class="ico"><svg class="ic"><use href="#i-gauge"/></svg></div><h3>Velocidade</h3><p>De 0,1× a 10×, com o áudio acompanhando. Câmera lenta e timelapse em um clique.</p></div>
+        <div class="card reveal"><div class="ico"><svg class="ic"><use href="#i-dia"/></svg></div><h3>Keyframes e animações</h3><p>Anime posição, escala, rotação e opacidade. Use entradas, saídas e animações contínuas prontas.</p></div>
+        <div class="card reveal"><div class="ico"><svg class="ic"><use href="#i-trans"/></svg></div><h3>14 transições</h3><p>Dissolver, empurrar, cortina, círculo, zoom, glitch e mais, com o áudio se misturando no corte.</p></div>
+        <div class="card reveal"><div class="ico"><svg class="ic"><use href="#i-pal"/></svg></div><h3>Filtros e cor</h3><p>13 filtros, ajuste de brilho, contraste, saturação, vinheta, modos de mistura e cantos arredondados.</p></div>
+        <div class="card reveal"><div class="ico"><svg class="ic"><use href="#i-music"/></svg></div><h3>Áudio e sons</h3><p>Músicas, volume, fades e uma biblioteca de efeitos sonoros livres: explosão, whoosh, pop, ding…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="efeitos" class="band">
+    <div class="wrap split">
+      <div class="text reveal">
+        <div class="kicker">Efeitos</div>
+        <h2>Explosões, glitch, confete e muito mais</h2>
+        <p class="sub" style="margin-bottom:0">São mais de 25 efeitos no estilo dos apps de celular, prontos para arrastar. Passe o mouse para ver a prévia e clique para usar. Alguns já vêm com o som.</p>
+        <div class="chips">
+          <span>💥 Explosão</span><span>🎆 Fogos</span><span>⚡ Flash</span><span>📳 Tremor</span><span>🥁 Batida</span><span>👾 Glitch</span>
+          <span>🎊 Confete</span><span>✨ Brilhos</span><span>💗 Corações</span><span>❄️ Neve</span><span>🌧️ Chuva</span><span>🫧 Bolhas</span>
+          <span>📼 VHS</span><span>🎞️ Granulado</span><span>🌅 Luz vazada</span><span>🌈 RGB</span><span>💨 Linhas de velocidade</span>
+          <span>⏱️ Contagem regressiva</span><span>🎬 Barras de cinema</span><span>📺 Desligar TV</span><span>🪞 Espelho</span><span>🔲 Tela dividida</span>
+        </div>
+      </div>
+      <img class="reveal" src="shot-light.png" alt="Efeito VHS e biblioteca de sons no tema claro">
+    </div>
+  </section>
+
+  <section id="legendas">
+    <div class="wrap split rev">
+      <div class="text reveal">
+        <div class="kicker">Legendas com IA</div>
+        <h2>Legendas automáticas, direto no seu PC</h2>
+        <p class="sub" style="margin-bottom:0">O Kineo usa o Whisper para ouvir a fala e criar as legendas sozinho. Seu vídeo não sai do seu computador.</p>
+        <ul class="checks">
+          <li><svg class="ic"><use href="#i-check"/></svg>Português, inglês, espanhol e outros idiomas</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>Modo karaokê, que destaca a palavra falada</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>Estilos prontos e totalmente editáveis</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>Exporta em .srt para YouTube e outras plataformas</li>
+        </ul>
+      </div>
+      <img class="reveal" src="shot-midnight.png" alt="Painel de legendas automáticas no tema Meia-noite">
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="center">
+        <div class="kicker">Exportação</div>
+        <h2>Salve do jeito que você precisar</h2>
+        <p class="sub">Em qualquer resolução, de 360p a 4K, na horizontal, na vertical (Reels, TikTok, Shorts) ou no quadrado.</p>
+      </div>
+      <div class="formats">
+        <div class="fmt reveal"><b>MP4 · H.264</b><span>Funciona em tudo</span></div>
+        <div class="fmt reveal"><b>MP4 · H.265</b><span>Arquivo menor</span></div>
+        <div class="fmt reveal"><b>WebM · VP9</b><span>Para a web</span></div>
+        <div class="fmt reveal"><b>MOV · ProRes</b><span>Edição profissional</span></div>
+        <div class="fmt reveal"><b>GIF</b><span>Memes e reações</span></div>
+        <div class="fmt reveal"><b>MP3 · WAV</b><span>Só o áudio</span></div>
+        <div class="fmt reveal"><b>PNG</b><span>Salve um quadro</span></div>
+        <div class="fmt reveal"><b>.SRT</b><span>Legendas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div class="text reveal">
+        <div class="kicker">Do seu jeito</div>
+        <h2>Temas, cores e um tutorial para começar</h2>
+        <p class="sub" style="margin-bottom:0">Na primeira vez, o Kineo pergunta se você quer um tour rápido mostrando onde fica cada coisa. Escolha entre seis temas (Grafite, Claro, Meia-noite, OLED, Café e Floresta) e a cor de destaque que preferir.</p>
+        <ul class="checks">
+          <li><svg class="ic"><use href="#i-sun"/></svg>Seis temas, claros e escuros</li>
+          <li><svg class="ic"><use href="#i-lock"/></svg>Sem conta, sem anúncios e sem rastreamento</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>Salvamento automático com recuperação</li>
+        </ul>
+      </div>
+      <img class="reveal" src="shot-welcome.png" alt="Tela de boas-vindas do Kineo com escolha de tema">
+    </div>
+  </section>
+
+  <section id="instalar" class="band">
+    <div class="wrap">
+      <div class="center">
+        <div class="kicker">Instalar</div>
+        <h2>Pronto em um minuto</h2>
+        <p class="sub">É só baixar, instalar e começar.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Baixe o instalador</h3><p>Clique em <b>Baixar para Windows</b> para pegar a versão mais recente do <code>Kineo-Setup.exe</code>.</p></div>
+        <div class="step reveal"><h3>Execute</h3><p>Abra o arquivo, escolha a pasta (ou use a padrão) e conclua. O atalho aparece na Área de Trabalho.</p></div>
+        <div class="step reveal"><h3>Edite!</h3><p>Abra o Kineo, faça o tour rápido se quiser e arraste seus vídeos para começar.</p></div>
+      </div>
+      <div class="note reveal"><svg class="ic"><use href="#i-warn"/></svg><div>O Windows pode mostrar <b>“O Windows protegeu o computador”</b>, porque o instalador ainda não tem assinatura digital paga. Clique em <b>Mais informações → Executar assim mesmo</b>. O código é aberto e pode ser conferido por qualquer pessoa.</div></div>
+      <div class="cta" style="margin-top:34px">
+        <a class="btn primary dl" href="https://github.com/tutuarthurgamer111/kineo-editor/releases/latest"><svg class="ic"><use href="#i-down"/></svg><span class="dl-label">Baixar para Windows</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="center"><div class="kicker">Dúvidas</div><h2>Perguntas frequentes</h2></div>
+      <div class="faq">
+        <details><summary>É gratuito mesmo?</summary><p>Sim. O Kineo é software livre sob a licença MIT: grátis para sempre, sem versão paga, sem marca d'água e sem anúncios.</p></details>
+        <details><summary>Preciso de internet?</summary><p>Não para editar. A internet só é usada uma vez para baixar o modelo de IA das legendas automáticas (de 75 a 350 MB, conforme a precisão escolhida).</p></details>
+        <details><summary>Meus vídeos são enviados para algum servidor?</summary><p>Não. Tudo roda no seu computador, inclusive a transcrição das legendas.</p></details>
+        <details><summary>Quais formatos de vídeo ele abre?</summary><p>MP4, MOV, MKV, WebM, AVI e os formatos de áudio e imagem mais comuns (MP3, WAV, M4A, PNG, JPG…). Vídeos gravados em pé no celular são reconhecidos automaticamente.</p></details>
+        <details><summary>Funciona no Mac ou no Linux?</summary><p>Por enquanto, só existe o instalador para Windows. O código é multiplataforma (Electron), então contribuições para outros sistemas são bem-vindas.</p></details>
+        <details><summary>Como posso ajudar?</summary><p>Reporte problemas, sugira ideias ou envie código no <a href="https://github.com/tutuarthurgamer111/kineo-editor" style="color:var(--accent)">repositório do GitHub</a>. Dar uma estrela também ajuda o projeto a ser encontrado.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Comece a editar agora</h2>
+      <p class="sub" style="margin:0 auto 32px">Livre, gratuito e feito para você criar sem limites.</p>
+      <div class="cta">
+        <a class="btn primary dl" href="https://github.com/tutuarthurgamer111/kineo-editor/releases/latest"><svg class="ic"><use href="#i-down"/></svg><span class="dl-label">Baixar para Windows</span></a>
+        <a class="btn ghost" href="https://github.com/tutuarthurgamer111/kineo-editor" target="_blank" rel="noopener"><svg class="ic"><use href="#i-gh"/></svg>Dar uma estrela</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Contribuidores do Kineo · Licença MIT · O FFmpeg incluído é distribuído sob a GPL</span>
+    <span><a href="https://github.com/tutuarthurgamer111/kineo-editor">GitHub</a> · <a href="https://github.com/tutuarthurgamer111/kineo-editor/issues">Reportar problema</a> · <a href="https://github.com/tutuarthurgamer111/kineo-editor/releases">Versões</a></span>
+  </div>
+</footer>
+
+<script>
+  // Link direto para o instalador da versão mais recente
+  fetch('https://api.github.com/repos/tutuarthurgamer111/kineo-editor/releases/latest')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((rel) => {
+      if (!rel) return;
+      const asset = (rel.assets || []).find((a) => /\.exe$/i.test(a.name));
+      if (!asset) return;
+      const mb = Math.round(asset.size / 1048576);
+      document.querySelectorAll('a.dl').forEach((a) => { a.href = asset.browser_download_url; });
+      document.querySelectorAll('.dl-label').forEach((s) => { s.textContent = `Baixar para Windows · ${rel.tag_name}`; });
+      document.querySelectorAll('.dl-meta').forEach((s) => { s.textContent = `Windows 10 e 11 · 64 bits · ${mb} MB`; });
+    })
+    .catch(() => {});
+  // Animação de entrada ao rolar
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

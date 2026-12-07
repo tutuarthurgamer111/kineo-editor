@@ -1,5 +1,7 @@
 # Kineo
 
+🌐 **Site:** https://tutuarthurgamer111.github.io/kineo-editor/ · ⬇ **[Baixar para Windows](https://github.com/tutuarthurgamer111/kineo-editor/releases/latest)**
+
 **Editor de vídeo livre, gratuito e de código aberto para Windows.** Corte, acelere, anime, coloque músicas, figurinhas, transições, filtros e **legendas automáticas com IA** — tudo rodando no seu computador, sem conta, sem marca d'água e sem enviar seus vídeos para lugar nenhum.
 
 ![Kineo](docs/screenshot.png)
@@ -20,6 +22,11 @@
 - Animações de entrada/saída (fade, zoom, pop, quicar, deslizar, girar, máquina de escrever) e contínuas (pulsar, tremer, flutuar, balançar, Ken Burns)
 - 14 transições: dissolver, escurecer, flash, desfoque, empurrar, cortina, círculo, zoom, girar, glitch — com crossfade do áudio
 
+**Efeitos (estilo CapCut)**
+- Mais de 25 efeitos: explosão, fogos, flash, estroboscópio, tremor, batida (zoom), glitch, confete, brilhos, corações, neve, chuva, bolhas, zoom lento, giro, desfoque de entrada, tela dividida, espelho, desligar TV, barras de cinema, VHS, granulado, luz vazada, aberração RGB, inverter cores, linhas de velocidade e contagem regressiva
+- Intensidade, cor e posição ajustáveis; alguns já vêm com o som
+- 15 efeitos sonoros gerados pelo próprio app (livres de direitos): explosão, whoosh, pop, ding, moeda, batida, palma, riser, glitch, laser, bipe de censura…
+
 **Visual**
 - 13 filtros prontos + ajuste de brilho, contraste, saturação, matiz, sépia, P&B, desfoque e vinheta
 - Modos de mistura, cantos arredondados (picture-in-picture), espelhar
@@ -36,6 +43,10 @@
 - Qualquer resolução: do 360p ao 4K, vertical (Reels/TikTok/Shorts), quadrado ou personalizada
 - 15 a 60 fps, três níveis de qualidade
 - Salvar o quadro atual como PNG
+
+**Do seu jeito**
+- 6 temas (Grafite, Claro, Meia-noite, OLED, Café, Floresta), cor de destaque e tamanho da interface
+- Tutorial guiado na primeira vez (opcional, e pode ser revisto quando quiser)
 
 **Projeto**
 - Formato e resolução do projeto livres (com ajuste automático de textos e posições)
@@ -80,7 +91,12 @@ O instalador fica em `dist/`.
 | `main.js` | Processo principal do Electron: janelas, diálogos, FFmpeg (análise, miniaturas, forma de onda, exportação) |
 | `preload.js` | Ponte segura entre a interface e o processo principal |
 | `transcriber.js` | Processo separado que roda o Whisper (transformers.js + ONNX Runtime) |
-| `src/app.js` | Toda a interface: linha do tempo, prévia, renderização, keyframes, transições, legendas |
+| `src/app.js` | Interface principal: linha do tempo, prévia, renderização, keyframes, transições, legendas |
+| `src/effects.js` | Efeitos de vídeo (explosão, glitch, confete…) — determinísticos, iguais na prévia e na exportação |
+| `src/sfx.js` | Efeitos sonoros sintetizados (Web Audio) e exportação em WAV |
+| `src/prefs.js` | Temas, cor de destaque e tamanho da interface |
+| `src/tour.js` | Tela de boas-vindas e tutorial guiado |
+| `docs/` | Site do projeto (GitHub Pages) |
 | `src/styles.css` | Tema da interface |
 
 A prévia e a exportação usam **o mesmo código de renderização** em canvas, então o que você vê é o que sai no arquivo. Na exportação, o FFmpeg decodifica os vídeos quadro a quadro na taxa exata, o app compõe cada quadro e envia os pixels de volta ao FFmpeg, que também mixa o áudio.

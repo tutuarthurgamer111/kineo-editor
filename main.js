@@ -345,6 +345,12 @@ app.whenReady().then(() => {
     fs.writeFileSync(file, Buffer.from(data));
     return file;
   });
+  // Grava um arquivo gerado pelo app (ex.: efeito sonoro) no cache, com nome fixo
+  ipcMain.handle('save-cache-file', (e, { name, data }) => {
+    const file = path.join(CACHE_DIR, String(name).replace(/[^\w.-]/g, '_'));
+    fs.writeFileSync(file, Buffer.from(data));
+    return file;
+  });
   // Salvamento automático para recuperar o projeto se o app fechar de repente
   const AUTOSAVE = path.join(app.getPath('userData'), 'autosave.kineo');
   ipcMain.handle('autosave-write', (e, data) => { fs.writeFileSync(AUTOSAVE, data, 'utf8'); return true; });

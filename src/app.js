@@ -87,6 +87,7 @@ const ICONS = {
   layers: 'M12 3L2 8l10 5 10-5z M2 16l10 5 10-5 M2 12l10 5 10-5',
   sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
   diamond: 'M12 3l9 9-9 9-9-9z',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
   unlink: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M3 3l18 18',
   fileText: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M8 13h8 M8 17h5',
 };
@@ -110,7 +111,7 @@ function icon(name, size = 16) {
 // ======================================================================
 // Projeto e histórico
 // ======================================================================
-const ROLE_NAMES = { caption: 'Legendas', text: 'Textos', sticker: 'Figurinhas', main: 'Vídeo principal', audio: 'Áudio / Música' };
+const ROLE_NAMES = { effect: 'Efeitos', caption: 'Legendas', text: 'Textos', sticker: 'Figurinhas', main: 'Vídeo principal', audio: 'Áudio / Música' };
 function newProject() {
   const tr = (role) => ({ id: uid(), kind: role === 'audio' ? 'audio' : 'visual', role, name: ROLE_NAMES[role], hidden: false, muted: false });
   return { version: 1, width: 1920, height: 1080, fps: 30, bg: '#000000', media: [], tracks: [tr('text'), tr('sticker'), tr('main'), tr('audio')], clips: [] };
@@ -161,7 +162,7 @@ const duration = () => project.clips.reduce((m, c) => Math.max(m, c.start + c.le
 const frameDur = () => 1 / project.fps;
 const isMediaClip = (c) => c.type === 'video' || c.type === 'audio';
 const hasSound = (c) => isMediaClip(c) && !!(mediaById(c.mediaId) || {}).hasAudio;
-const isVisual = (c) => c.type !== 'audio';
+const isVisual = (c) => c.type !== 'audio' && c.type !== 'effect';
 const scaleUnit = () => Math.min(project.width, project.height) / 1080;
 
 function makeClip(type, trackId, start, extra = {}) {
@@ -177,7 +178,7 @@ function trackFor(role) {
   if (tr) return tr;
   const kind = role === 'audio' ? 'audio' : 'visual';
   tr = { id: uid(), kind, role, name: ROLE_NAMES[role] || 'Faixa', hidden: false, muted: false };
-  if (role === 'caption') project.tracks.unshift(tr);
+  if (role === 'caption' || role === 'effect') project.tracks.unshift(tr);
   else if (kind === 'audio') project.tracks.push(tr);
   else {
     const i = project.tracks.findIndex((t) => t.kind === 'audio');
@@ -465,7 +466,7 @@ const TRANSITIONS = [
 const TRANS_NAME = Object.fromEntries(TRANSITIONS);
 function prevAdjacent(c, list) {
   const lim = frameDur() * 1.5;
-  return (list || project.clips).find((o) => o !== c && o.trackId === c.trackId && o.type !== 'audio' && Math.abs(o.start + o.len - c.start) < lim) || null;
+  return (list || project.clips).find((o) => o !== c && o.trackId === c.trackId && o.type !== 'audio' && o.type !== 'effect' && c.type !== 'effect' && Math.abs(o.start + o.len - c.start) < lim) || null;
 }
 const hasTrans = (c) => !!(c.trans && c.trans.type && c.trans.type !== 'none');
 const transDur = (a, b) => Math.max(frameDur() * 2, Math.min(b.trans.dur || 0.6, a.len, b.len));
@@ -564,7 +565,7 @@ function renderItems(t) {
   }
   return out;
 }
-const visualClipsAt = (t) => renderItems(t).filter((i) => i.c && !i.fx && i.c.start <= t && t < i.c.start + i.c.len).map((i) => i.c);
+const visualClipsAt = (t) => renderItems(t).filter((i) => i.c && !i.fx && i.c.type !== 'effect' && i.c.start <= t && t < i.c.start + i.c.len).map((i) => i.c);
 
 let renderK = 1;
 function drawClip(ctx, c, t, getSource, fx) {
@@ -623,7 +624,8 @@ function renderFrame(ctx, t, getSource, k = 1) {
     if (it.overlay) {
       ctx.save(); ctx.globalAlpha = clamp(it.overlay.alpha, 0, 1); ctx.fillStyle = it.overlay.color;
       ctx.fillRect(0, 0, project.width, project.height); ctx.restore();
-    } else drawClip(ctx, it.c, t, getSource, it.fx);
+    } else if (it.c.type === 'effect') FX.run(ctx, it.c, t, project.width, project.height);
+    else drawClip(ctx, it.c, t, getSource, it.fx);
   }
 }
 
@@ -662,7 +664,7 @@ function previewSource(c) {
   if (!m || m.missing) return null;
   if (c.type === 'image') { const i = imageFor(m); return i.complete && i.naturalWidth ? i : null; }
   const e = els.get(c.id);
-  return e && e.readyState >= 2 ? e : null;
+  return e && (e.readyState >= 2 || (e.seeking && e.videoWidth > 0)) ? e : null;
 }
 function fadeGain(c, tl) {
   let g = 1;
@@ -762,7 +764,7 @@ function drawPreview() {
   pctx.setTransform(k, 0, 0, k, 0, 0);
   const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => geomPoint(g, (sx * g.S.w) / 2, (sy * g.S.h) / 2));
   pctx.lineWidth = 1.5 / k;
-  pctx.strokeStyle = '#ff6b3d';
+  pctx.strokeStyle = Prefs.cssVar('--accent') || '#ff6a3d';
   pctx.setLineDash([6 / k, 4 / k]);
   pctx.beginPath(); corners.forEach((p, i) => (i ? pctx.lineTo(p.x, p.y) : pctx.moveTo(p.x, p.y))); pctx.closePath(); pctx.stroke();
   pctx.setLineDash([]);
@@ -909,11 +911,12 @@ function seek(t) {
 // ======================================================================
 const tlScroll = $('#tl-scroll');
 const tlRows = $('#tl-rows');
-const CLIP_ICON = { video: 'film', audio: 'music', image: 'image', text: 'type', sticker: 'smile' };
+const CLIP_ICON = { video: 'film', audio: 'music', image: 'image', text: 'type', sticker: 'smile', effect: 'sparkles' };
 
 function clipLabel(c) {
   if (c.type === 'text') return (c.text.content || '').replace(/\n/g, ' ');
   if (c.type === 'sticker') return c.emoji + ' Figurinha';
+  if (c.type === 'effect') return (FX.BY_ID[c.effect.type] || { name: 'Efeito' }).name;
   const m = mediaById(c.mediaId);
   return m ? m.name : '?';
 }
@@ -1012,12 +1015,12 @@ function drawRuler() {
   cv.width = w * dpr; cv.height = 26 * dpr;
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  ctx.fillStyle = '#141518'; ctx.fillRect(0, 0, w, 26);
+  ctx.fillStyle = Prefs.cssVar('--panel'); ctx.fillRect(0, 0, w, 26);
   const pps = state.pps, off = tlScroll.scrollLeft;
   const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
   const step = steps.find((s) => s * pps >= 70) || 600;
   const minor = step / 5;
-  ctx.strokeStyle = '#30343b'; ctx.fillStyle = '#6b707a'; ctx.font = '10px Consolas'; ctx.textBaseline = 'top';
+  ctx.strokeStyle = Prefs.cssVar('--line2'); ctx.fillStyle = Prefs.cssVar('--faint'); ctx.font = '10px Consolas'; ctx.textBaseline = 'top';
   const t0 = Math.floor(off / pps / minor) * minor, t1 = (off + w) / pps;
   ctx.beginPath();
   for (let i = 0, t = t0; t <= t1; i++, t = t0 + i * minor) {
@@ -1031,7 +1034,7 @@ function drawRuler() {
   }
   ctx.stroke();
   const px = state.time * pps - off;
-  ctx.fillStyle = '#ff6a3d';
+  ctx.fillStyle = Prefs.cssVar('--accent');
   ctx.beginPath(); ctx.moveTo(px - 6, 12); ctx.lineTo(px + 6, 12); ctx.lineTo(px + 6, 19); ctx.lineTo(px, 26); ctx.lineTo(px - 6, 19); ctx.closePath(); ctx.fill();
 }
 
@@ -1312,7 +1315,11 @@ function select(id) {
   $$('.clip.selected').forEach((e) => e.classList.remove('selected'));
   if (id) { const e = $(`.clip[data-id="${id}"]`); if (e) e.classList.add('selected'); }
   renderInspector();
-  if ($('#panel-filters').classList.contains('active')) buildFilterPanel();
+  if ($('#panel-filters').classList.contains('active')) Prefs.apply();
+window.addEventListener('kineo-theme', () => { drawRuler(); requestDraw(); });
+buildFilterPanel();
+buildEffectsPanel();
+buildSoundsPanel();
   requestDraw();
 }
 
@@ -1563,7 +1570,7 @@ function renderInspector() {
   const c = selClip();
   if (!c && state.selTrans && clipById(state.selTrans)) return renderTransInspector(box, clipById(state.selTrans));
   if (!c) return renderProjectSettings(box);
-  const typeName = { video: 'Vídeo', audio: 'Áudio', image: 'Imagem', text: c.caption ? 'Legenda' : 'Texto', sticker: 'Figurinha' }[c.type];
+  const typeName = { video: 'Vídeo', audio: 'Áudio', image: 'Imagem', text: c.caption ? 'Legenda' : 'Texto', sticker: 'Figurinha', effect: 'Efeito' }[c.type];
   box.append(h('div', { class: 'insp-head' },
     h('div', { class: 'insp-title' }, h('span', { class: 'chip t-' + (c.caption ? 'caption' : c.type) }, typeName), h('span', { class: 'name', title: clipLabel(c) }, clipLabel(c))),
     h('div', { class: 'insp-actions' },
@@ -1588,6 +1595,8 @@ function renderInspector() {
       })),
       hasTrans(c) ? sliderRow('Duração', c.trans.dur || 0.6, { min: 0.1, max: 3, step: 0.05, dec: 2, suffix: 's', onInput: (v) => { c.trans.dur = v; } }) : null));
   }
+
+  if (c.type === 'effect') renderEffectInspector(box, c);
 
   // ---- Texto
   if (c.type === 'text') {
@@ -2322,6 +2331,7 @@ const ACTIONS = {
   snap: () => { state.snap = !state.snap; $('[data-act=snap]').classList.toggle('on', state.snap); toast(state.snap ? 'Ímã ligado' : 'Ímã desligado'); },
   settings: () => { state.selTrans = null; select(null); renderInspector(); $('#right').scrollTop = 0; },
   about: showAbout,
+  prefs: () => Prefs.show(),
   snapshot: saveSnapshot,
   freeze: freezeFrame,
 };
@@ -2332,7 +2342,11 @@ document.addEventListener('click', (e) => {
 $$('.tab').forEach((t) => t.addEventListener('click', () => {
   $$('.tab').forEach((x) => x.classList.toggle('active', x === t));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t.dataset.tab));
-  if (t.dataset.tab === 'filters') buildFilterPanel();
+  if (t.dataset.tab === 'filters') Prefs.apply();
+window.addEventListener('kineo-theme', () => { drawRuler(); requestDraw(); });
+buildFilterPanel();
+buildEffectsPanel();
+buildSoundsPanel();
 }));
 
 document.addEventListener('keydown', (e) => {
@@ -2370,7 +2384,7 @@ document.addEventListener('keydown', (e) => {
 // ======================================================================
 // Funções extras: congelar quadro, salvar quadro, filtros, sobre, salvamento automático
 // ======================================================================
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const REPO_URL = 'https://github.com/tutuarthurgamer111/kineo-editor';
 
 // Congela o quadro atual do vídeo selecionado por 2 s (empurra o resto da faixa para a frente)
@@ -2429,7 +2443,11 @@ function buildFilterPanel() {
     grid.append(h('div', { class: 'filter-item' + (active ? ' active' : ''), title: name, onclick: () => {
       const sc = selClip();
       if (!sc || !isVisual(sc)) return toast('Selecione um clipe de vídeo ou imagem na linha do tempo');
-      checkpoint(); applyLook(sc, id); requestDraw(); renderInspector(); buildFilterPanel();
+      checkpoint(); applyLook(sc, id); requestDraw(); renderInspector(); Prefs.apply();
+window.addEventListener('kineo-theme', () => { drawRuler(); requestDraw(); });
+buildFilterPanel();
+buildEffectsPanel();
+buildSoundsPanel();
     } }, tile, h('span', {}, name)));
   }
 }
@@ -2441,7 +2459,80 @@ function showAbout() {
     h('p', { class: 'muted small' }, 'Licença MIT. Feito com Electron, FFmpeg e Whisper (via transformers.js). O FFmpeg incluído é distribuído sob a licença GPL.'),
     h('div', { class: 'actions' },
       h('button', { onclick: () => api.openExternal(REPO_URL) }, 'Código-fonte'),
+      h('button', { onclick: () => { closeModal(); Tour.start(); } }, 'Ver tutorial'),
       h('button', { class: 'primary', onclick: closeModal }, 'Fechar'))));
+}
+
+// ---------- Efeitos (estilo CapCut) ----------
+function buildEffectsPanel() {
+  const box = $('#effects-list');
+  box.innerHTML = '';
+  const cats = [...new Set(FX.LIST.map((e) => e.cat))];
+  for (const cat of cats) {
+    box.append(h('h4', { class: 'cat' }, cat));
+    const grid = h('div', { class: 'fx-grid' });
+    for (const e of FX.LIST.filter((x) => x.cat === cat)) {
+      grid.append(h('div', { class: 'fx-item', title: `Adicionar “${e.name}” no cursor`, onclick: () => addEffect(e.id) }, FX.tile(e.id), h('span', {}, e.name)));
+    }
+    box.append(grid);
+  }
+}
+function addEffect(id, withSound = $('#fx-sound').checked) {
+  const e = FX.BY_ID[id];
+  checkpoint();
+  const tr = trackFor('effect');
+  const c = makeClip('effect', tr.id, state.time, { len: e.len, effect: { type: id, intensity: 75, color: null } });
+  placeClip(c, tr);
+  project.clips.push(c);
+  renderTimeline();
+  select(c.id);
+  if (withSound && e.sfx) addSfx(e.sfx, c.start, true);
+  pause(); seek(c.start); play();
+}
+function renderEffectInspector(box, c) {
+  const e = FX.BY_ID[c.effect.type] || FX.LIST[0];
+  const p = c.effect;
+  const opts = [];
+  for (const cat of [...new Set(FX.LIST.map((x) => x.cat))]) for (const x of FX.LIST.filter((y) => y.cat === cat)) opts.push([x.id, `${cat} · ${x.name}`]);
+  box.append(section('Efeito',
+    row('Tipo', selectEl(opts, p.type, (v) => { checkpoint(); p.type = v; renderTimeline(); renderInspector(); requestDraw(); })),
+    sliderRow('Intensidade', p.intensity ?? 75, { min: 0, max: 100, step: 1, dec: 0, suffix: '%', onInput: (v) => { p.intensity = v; } }),
+    (e.color || ['confetti', 'countdown'].includes(e.id))
+      ? row('Cor', colorInput(p.color || e.color || '#ffffff', (v) => { p.color = v; }), p.color ? h('button', { onclick: () => { checkpoint(); p.color = null; renderInspector(); requestDraw(); } }, 'Padrão') : null)
+      : null,
+    e.pos ? sliderRow('Posição X', c.tf.x, { min: -project.width / 2, max: project.width / 2, step: 1, dec: 0, onInput: (v) => { c.tf.x = v; } }) : null,
+    e.pos ? sliderRow('Posição Y', c.tf.y, { min: -project.height / 2, max: project.height / 2, step: 1, dec: 0, onInput: (v) => { c.tf.y = v; } }) : null,
+    e.pos ? sliderRow('Tamanho', c.tf.scale, { min: 0.1, max: 3, step: 0.05, dec: 2, onInput: (v) => { c.tf.scale = v; } }) : null,
+    h('div', { class: 'btn-row' },
+      h('button', { onclick: () => { pause(); seek(c.start); play(); } }, icon('play', 12), 'Ver efeito'),
+      e.sfx ? h('button', { onclick: () => addSfx(e.sfx, c.start) }, icon('volume', 13), 'Adicionar o som') : null),
+    h('div', { class: 'muted small', style: 'margin-top:8px' }, 'O efeito vale para tudo que está nas faixas abaixo dele. Arraste as bordas na linha do tempo para mudar a duração.')));
+}
+
+// ---------- Efeitos sonoros ----------
+function buildSoundsPanel() {
+  const list = $('#sfx-list');
+  list.innerHTML = '';
+  for (const s of SFX.LIST) {
+    list.append(h('div', { class: 'sfx-item' },
+      h('button', { class: 'icon', title: 'Ouvir', onclick: () => SFX.preview(s.id) }, icon('play', 12)),
+      h('span', { class: 'sfx-name' }, s.name),
+      h('span', { class: 'mono muted' }, s.dur.toFixed(1) + 's'),
+      h('button', { class: 'icon', title: 'Adicionar no cursor', onclick: () => addSfx(s.id) }, icon('plus', 14))));
+  }
+}
+async function addSfx(id, at = state.time, quiet = false) {
+  const s = SFX.BY_ID[id];
+  const buf = await SFX.render(id);
+  const file = await api.saveCacheFile(`sfx-${id}.wav`, SFX.toWav(buf));
+  const [m] = await importPaths([file]);
+  if (!m) return;
+  m.name = s.name + ' (som)';
+  renderMedia();
+  const keepSel = state.selected;
+  addMediaToTimeline(m, { start: at });
+  if (quiet && keepSel) select(keepSel);
+  toast(`Som “${s.name}” adicionado`);
 }
 
 // Salvamento automático a cada 30 s (recupera o trabalho se o app fechar de repente)
@@ -2464,7 +2555,11 @@ async function checkAutosave() {
 // Início
 // ======================================================================
 for (const el of $$('[data-i]')) el.replaceWith(icon(el.dataset.i, +el.dataset.s || 16));
+Prefs.apply();
+window.addEventListener('kineo-theme', () => { drawRuler(); requestDraw(); });
 buildFilterPanel();
+buildEffectsPanel();
+buildSoundsPanel();
 buildTextPanel();
 buildStickerPanel();
 buildTransitionPanel();
@@ -2495,5 +2590,5 @@ buildCaptionPanel();
 updateTitle();
 refreshAll();
 requestAnimationFrame(tick);
-checkAutosave();
+checkAutosave().then(() => { if ($('#modal').classList.contains('hidden')) Tour.welcome(); });
 window.__editor = { get project() { return project; }, state, importPaths, addMediaToTimeline, runExport, splitAtPlayhead, select, seek, play, pause, addText, addSticker, generateCaptions, TEXT_PRESETS, applyTransition, selectTrans };

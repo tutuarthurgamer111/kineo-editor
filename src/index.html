@@ -20,6 +20,7 @@
   <div id="project-name">Projeto sem título</div>
   <div class="spacer"></div>
   <div class="tb-group">
+    <button class="icon" data-act="prefs" title="Aparência: tema, cores e tutorial"><i data-i="sun"></i></button>
     <button class="icon" data-act="settings" title="Formato, resolução e fps do projeto"><i data-i="settings"></i></button>
     <button class="icon" data-act="about" title="Sobre"><i data-i="info"></i></button>
     <button class="primary" data-act="export" title="Exportar (Ctrl+E)"><i data-i="download" data-s="15"></i>Exportar</button>
@@ -31,6 +32,8 @@
     <button class="tab active" data-tab="media" title="Mídia"><i data-i="film" data-s="19"></i><span>Mídia</span></button>
     <button class="tab" data-tab="text" title="Texto"><i data-i="type" data-s="19"></i><span>Texto</span></button>
     <button class="tab" data-tab="stickers" title="Figurinhas"><i data-i="smile" data-s="19"></i><span>Figurinhas</span></button>
+    <button class="tab" data-tab="effects" title="Efeitos"><i data-i="sparkles" data-s="19"></i><span>Efeitos</span></button>
+    <button class="tab" data-tab="sounds" title="Sons"><i data-i="music" data-s="19"></i><span>Sons</span></button>
     <button class="tab" data-tab="transitions" title="Transições"><i data-i="transition" data-s="19"></i><span>Transições</span></button>
     <button class="tab" data-tab="filters" title="Filtros"><i data-i="palette" data-s="19"></i><span>Filtros</span></button>
     <button class="tab" data-tab="captions" title="Legendas"><i data-i="captions" data-s="19"></i><span>Legendas</span></button>
@@ -51,6 +54,19 @@
     <section class="panel" id="panel-stickers">
       <div class="panel-head"><h2>Figurinhas</h2><button class="icon" data-act="import-sticker" title="Usar uma imagem sua (PNG/JPG)"><i data-i="image"></i></button></div>
       <div id="sticker-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-effects">
+      <div class="panel-head"><h2>Efeitos</h2></div>
+      <p class="hint">Passe o mouse para ver e clique para adicionar no cursor. O efeito vale para tudo que está abaixo dele.</p>
+      <label class="check"><input type="checkbox" id="fx-sound" checked> Adicionar o som do efeito junto (quando houver)</label>
+      <div id="effects-list"></div>
+    </section>
+
+    <section class="panel" id="panel-sounds">
+      <div class="panel-head"><h2>Efeitos sonoros</h2></div>
+      <p class="hint">Sons gerados pelo próprio Kineo, livres para usar em qualquer vídeo.</p>
+      <div id="sfx-list"></div>
     </section>
 
     <section class="panel" id="panel-transitions">
@@ -182,6 +198,10 @@
 </div>
 <div id="toast" class="hidden"></div>
 
+<script src="effects.js"></script>
+<script src="sfx.js"></script>
+<script src="prefs.js"></script>
+<script src="tour.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
