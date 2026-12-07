@@ -34,7 +34,7 @@
     "productName": "Kineo",
     "directories": { "output": "dist", "buildResources": "build" },
     "files": [
-      "main.js", "preload.js", "transcriber.js", "src/**/*", "build/icon.png", "LICENSE",
+      "main.js", "preload.js", "transcriber.js", "src/**/*", "build/icon.png", "LICENSE", "THIRD_PARTY_NOTICES.md",
       "!node_modules/onnxruntime-web/**/*",
       "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**/*",
       "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**/*"

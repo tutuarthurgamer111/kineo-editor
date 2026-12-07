@@ -91,4 +91,4 @@ Contribuições são muito bem-vindas! Veja [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença
 
-[MIT](LICENSE). O FFmpeg incluído no instalador é distribuído sob a GPL v3 — veja o arquivo LICENSE para os componentes de terceiros.
+[MIT](LICENSE). O FFmpeg incluído no instalador é distribuído sob a GPL v3 — veja [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
